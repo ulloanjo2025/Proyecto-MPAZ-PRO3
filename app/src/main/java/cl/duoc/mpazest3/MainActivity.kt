@@ -3,6 +3,7 @@ package cl.duoc.mpazest3
 
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
@@ -46,6 +47,8 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     private val contentViewModel: ContentViewModel by viewModels()
     private val weatherViewModel: WeatherViewModel by viewModels()
     private lateinit var tts: TextToSpeech
+    private val activeSpeechTextState = mutableStateOf<String?>(null)
+    private var activeUtteranceId: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,6 +67,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
         setContent {
             MpazEst3Theme {
+                val currentlyPlayingText by activeSpeechTextState
                 val uiState by authViewModel.uiState.collectAsState()
                 // rememberSaveable: la asignatura elegida sobrevive al giro de la pantalla
                 var selectedSubjectId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -107,6 +111,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
                         // Vuelve al menú de asignaturas y limpia el contenido cargado
                         val leaveSubject = {
+                            stopSpeech()
                             selectedSubjectId = null
                             studyDone = false
                             contentViewModel.clearSubjectContent()
@@ -153,11 +158,16 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                                 StudyScreen(
                                     subjectTitle = currentSubject.title,
                                     objectives = content.objectives,
-                                    onStart = { studyDone = true },
+                                    onStart = {
+                                        stopSpeech()
+                                        studyDone = true
+                                    },
                                     onBack = leaveSubject,
+                                    currentlyPlayingText = currentlyPlayingText,
                                     onPlayAudio = { textToRead ->
-                                        tts.speak(textToRead, TextToSpeech.QUEUE_FLUSH, null, null)
-                                    }
+                                        speakText(textToRead)
+                                    },
+                                    onStopAudio = { stopSpeech() }
                                 )
                             } else if (drafts == null) {
                                 SubjectMessageScreen(
@@ -197,9 +207,11 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                                         progressViewModel.saveQuizProgress(studentName, activeSubjectTitle, savedIndex, savedCorrects, savedDetails)
                                         leaveSubject()
                                     },
+                                    currentlyPlayingText = currentlyPlayingText,
                                     onPlayAudioInstruction = { textToRead ->
-                                        tts.speak(textToRead, TextToSpeech.QUEUE_FLUSH, null, null)
-                                    }
+                                        speakText(textToRead)
+                                    },
+                                    onStopAudio = { stopSpeech() }
                                 )
                             }
                         }
@@ -263,12 +275,57 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
             tts.language = Locale("es", "ES")
+            tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(utteranceId: String?) {
+                    updateSpeakingState(utteranceId, true)
+                }
+
+                override fun onDone(utteranceId: String?) {
+                    updateSpeakingState(utteranceId, false)
+                }
+
+                override fun onError(utteranceId: String?) {
+                    updateSpeakingState(utteranceId, false)
+                }
+
+                override fun onStop(utteranceId: String?, interrupted: Boolean) {
+                    updateSpeakingState(utteranceId, false)
+                }
+            })
+        }
+    }
+
+    private fun speakText(text: String) {
+        if (!::tts.isInitialized) return
+
+        stopSpeech()
+        val utteranceId = "mpaz-${System.nanoTime()}"
+        activeUtteranceId = utteranceId
+        activeSpeechTextState.value = text
+        val result = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
+        if (result == TextToSpeech.ERROR) {
+            activeUtteranceId = null
+            activeSpeechTextState.value = null
+        }
+    }
+
+    private fun stopSpeech() {
+        activeUtteranceId = null
+        if (::tts.isInitialized) tts.stop()
+        activeSpeechTextState.value = null
+    }
+
+    private fun updateSpeakingState(utteranceId: String?, isSpeaking: Boolean) {
+        runOnUiThread {
+            if (utteranceId != null && utteranceId == activeUtteranceId) {
+                if (!isSpeaking) activeSpeechTextState.value = null
+            }
         }
     }
 
     override fun onDestroy() {
         if (::tts.isInitialized) {
-            tts.stop()
+            stopSpeech()
             tts.shutdown()
         }
         super.onDestroy()

@@ -73,7 +73,9 @@ fun ActivityScreen(
     onProgress: (Int, Int, String) -> Unit,
     onAnswerSubmitted: (isApproved: Boolean, score: Int, total: Int, details: String) -> Unit,
     onSaveAndExit: (Int, Int, String) -> Unit,
-    onPlayAudioInstruction: (String) -> Unit
+    currentlyPlayingText: String?,
+    onPlayAudioInstruction: (String) -> Unit,
+    onStopAudio: () -> Unit
 ) {
     var currentQuestionIndex by remember { mutableIntStateOf(initialQuestionIndex.coerceIn(0, maxOf(questions.lastIndex, 0))) }
     var correctAnswersCount by remember { mutableIntStateOf(initialCorrectAnswersCount) }
@@ -205,10 +207,12 @@ fun ActivityScreen(
                     ReadingCard(
                         title = currentObjective.readingTitle.orEmpty(),
                         text = readingText,
+                        currentlyPlayingText = currentlyPlayingText,
                         onPlayAudio = {
                             SoundManager.playClick()
                             onPlayAudioInstruction(readingText)
-                        }
+                        },
+                        onStopAudio = onStopAudio
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                 }
@@ -236,10 +240,15 @@ fun ActivityScreen(
                                 color = Color(0xFF1E293B),
                                 modifier = Modifier.weight(1f)
                             )
-                            AudioPlayerButton(onPlayAudio = {
-                                SoundManager.playClick()
-                                onPlayAudioInstruction(currentQuestion.statement)
-                            })
+                            AudioPlayerButton(
+                                audioText = currentQuestion.statement,
+                                currentlyPlayingText = currentlyPlayingText,
+                                onPlayAudio = {
+                                    SoundManager.playClick()
+                                    onPlayAudioInstruction(currentQuestion.statement)
+                                },
+                                onStopAudio = onStopAudio
+                            )
                         }
 
                         Spacer(modifier = Modifier.height(24.dp))
@@ -325,10 +334,15 @@ fun ActivityScreen(
                                         color = Color(0xFF334155)
                                     )
                                 }
-                                AudioPlayerButton(onPlayAudio = {
-                                    SoundManager.playClick()
-                                    onPlayAudioInstruction(feedbackText)
-                                })
+                                AudioPlayerButton(
+                                    audioText = feedbackText,
+                                    currentlyPlayingText = currentlyPlayingText,
+                                    onPlayAudio = {
+                                        SoundManager.playClick()
+                                        onPlayAudioInstruction(feedbackText)
+                                    },
+                                    onStopAudio = onStopAudio
+                                )
                             }
 
                             Spacer(modifier = Modifier.height(12.dp))
@@ -476,7 +490,13 @@ fun ActivityScreen(
 }
 
 @Composable
-private fun ReadingCard(title: String, text: String, onPlayAudio: () -> Unit) {
+private fun ReadingCard(
+    title: String,
+    text: String,
+    currentlyPlayingText: String?,
+    onPlayAudio: () -> Unit,
+    onStopAudio: () -> Unit
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -496,7 +516,12 @@ private fun ReadingCard(title: String, text: String, onPlayAudio: () -> Unit) {
                     color = Color(0xFF334155),
                     modifier = Modifier.weight(1f)
                 )
-                AudioPlayerButton(onPlayAudio = onPlayAudio)
+                AudioPlayerButton(
+                    audioText = text,
+                    currentlyPlayingText = currentlyPlayingText,
+                    onPlayAudio = onPlayAudio,
+                    onStopAudio = onStopAudio
+                )
             }
             Spacer(modifier = Modifier.height(6.dp))
             Text(

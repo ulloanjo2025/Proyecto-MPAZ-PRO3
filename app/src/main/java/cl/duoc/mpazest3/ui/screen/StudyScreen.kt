@@ -41,7 +41,9 @@ fun StudyScreen(
     objectives: List<LearningObjectiveEntity>,
     onStart: () -> Unit,
     onBack: () -> Unit,
-    onPlayAudio: (String) -> Unit
+    currentlyPlayingText: String?,
+    onPlayAudio: (String) -> Unit,
+    onStopAudio: () -> Unit
 ) {
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -104,10 +106,15 @@ fun StudyScreen(
                                 color = Color(0xFF1E293B),
                                 modifier = Modifier.weight(1f)
                             )
-                            AudioPlayerButton(onPlayAudio = {
-                                SoundManager.playClick()
-                                onPlayAudio(objective.title + ". " + objective.summary)
-                            })
+                            AudioPlayerButton(
+                                audioText = objective.title + ". " + objective.summary,
+                                currentlyPlayingText = currentlyPlayingText,
+                                onPlayAudio = {
+                                    SoundManager.playClick()
+                                    onPlayAudio(objective.title + ". " + objective.summary)
+                                },
+                                onStopAudio = onStopAudio
+                            )
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
@@ -138,10 +145,15 @@ fun StudyScreen(
                                             color = Color(0xFF334155),
                                             modifier = Modifier.weight(1f)
                                         )
-                                        AudioPlayerButton(onPlayAudio = {
-                                            SoundManager.playClick()
-                                            onPlayAudio(readingText)
-                                        })
+                                        AudioPlayerButton(
+                                            audioText = readingText,
+                                            currentlyPlayingText = currentlyPlayingText,
+                                            onPlayAudio = {
+                                                SoundManager.playClick()
+                                                onPlayAudio(readingText)
+                                            },
+                                            onStopAudio = onStopAudio
+                                        )
                                     }
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
