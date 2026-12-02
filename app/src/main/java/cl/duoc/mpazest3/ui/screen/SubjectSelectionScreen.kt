@@ -2,6 +2,8 @@
 package cl.duoc.mpazest3.ui.screen
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,13 +67,13 @@ fun SubjectSelectionScreen(
             ) {
                 Column {
                     Text(
-                        text = "¡Hola, Estudiante! 👋",
+                        text = "¡Hola, explorador! 👋",
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Black,
                         color = Color(0xFF1E293B)
                     )
                     Text(
-                        text = "¿Qué desafío resolveremos hoy?",
+                        text = "¿Qué vamos a descubrir hoy?",
                         fontSize = 14.sp,
                         color = Color.Gray
                     )
@@ -97,6 +99,42 @@ fun SubjectSelectionScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
+            // Banner de bienvenida: presenta las asignaturas como misiones de aprendizaje.
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        brush = Brush.horizontalGradient(
+                            colors = listOf(Color(0xFF006F9F), Color(0xFF007BAE))
+                        ),
+                        shape = RoundedCornerShape(24.dp)
+                    )
+                    .padding(horizontal = 18.dp, vertical = 16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "🚀 Misión de hoy",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Black,
+                            color = Color.White
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Elige una asignatura y empieza a aprender jugando.",
+                            fontSize = 14.sp,
+                            color = Color.White
+                        )
+                    }
+                    Text(text = "⭐", fontSize = 32.sp, modifier = Modifier.padding(start = 8.dp))
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
             // Lista de Asignaturas
             LazyColumn {
                 items(subjects) { subject ->
@@ -120,7 +158,11 @@ fun SubjectSelectionScreen(
                         enabled = !isLocked,
                         shape = RoundedCornerShape(22.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = if (isLocked) Color(0xFFE2E8F0) else Color.White
+                            containerColor = if (isLocked) Color(0xFFE2E8F0) else cardAccent.copy(alpha = 0.10f)
+                        ),
+                        border = BorderStroke(
+                            width = 1.dp,
+                            color = if (isLocked) Color(0xFFCBD5E1) else cardAccent.copy(alpha = 0.35f)
                         ),
                         elevation = CardDefaults.cardElevation(defaultElevation = if (isLocked) 1.dp else 4.dp),
                         modifier = Modifier

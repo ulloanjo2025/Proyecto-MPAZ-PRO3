@@ -4,10 +4,11 @@ package cl.duoc.mpazest3.ui.screen
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,7 +20,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.rememberScrollState
@@ -48,8 +48,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cl.duoc.mpazest3.viewmodel.AuthViewModel
+import cl.duoc.mpazest3.R
 
 // Colores institucionales del Colegio Marcela Paz
 val SkyBlue = Color(0xFF00A8E8)
@@ -100,7 +101,7 @@ fun LoginScreen(
 
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = SoftBackground
+        color = Color(0xFFEAF7FF)
     ) {
         Column(
             modifier = Modifier
@@ -111,34 +112,13 @@ fun LoginScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // Emblema e Insignia Ilustrada
-            Box(
-                modifier = Modifier
-                    .size(110.dp)
-                    .clip(CircleShape)
-                    .background(Color.White)
-                    .border(4.dp, SkyBlue, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(text = "🏔️☀️", fontSize = 28.sp)
-                    Text(
-                        text = "E-764",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = SkyBlue
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Text(
-                text = "Colegio Escritora Marcela Paz",
-                fontSize = 14.sp,
-                color = Color.Gray,
-                fontWeight = FontWeight.Medium
+            // Logo oficial del colegio, usado completo para no cortar el texto exterior.
+            Image(
+                painter = painterResource(id = R.drawable.logo_colegio_marcela_paz),
+                contentDescription = "Logo del Colegio Escritora Marcela Paz de San Bernardo",
+                modifier = Modifier.size(170.dp)
             )
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "MPAZ PRO 3º",
                 fontSize = 28.sp,
@@ -183,6 +163,7 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth(0.92f),
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
+                border = BorderStroke(1.dp, SkyBlue.copy(alpha = 0.22f)),
                 elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
             ) {
                 Column(
