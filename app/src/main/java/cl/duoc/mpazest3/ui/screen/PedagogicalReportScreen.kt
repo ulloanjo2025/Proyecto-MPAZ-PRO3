@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -46,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cl.duoc.mpazest3.data.local.entity.LearningObjectiveEntity
@@ -87,6 +89,7 @@ fun PedagogicalReportScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .imePadding()
                 .padding(16.dp)
         ) {
             // Cabecera Docente
@@ -158,8 +161,9 @@ fun PedagogicalReportScreen(
 
                             OutlinedTextField(
                                 value = fullName,
-                                onValueChange = { fullName = it },
+                                onValueChange = { fullName = it.take(60) },
                                 label = { Text("Nombre Completo (ej: Juan Pérez)") },
+                                singleLine = true,
                                 shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -168,8 +172,14 @@ fun PedagogicalReportScreen(
 
                             OutlinedTextField(
                                 value = username,
-                                onValueChange = { username = it },
+                                onValueChange = {
+                                    username = it.filter { char -> char in 'A'..'Z' || char in 'a'..'z' || char in '0'..'9' }
+                                        .take(4)
+                                        .uppercase()
+                                },
                                 label = { Text("Código de Usuario (ej: JP01)") },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                                 shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -178,7 +188,7 @@ fun PedagogicalReportScreen(
 
                             OutlinedTextField(
                                 value = pin,
-                                onValueChange = { if (it.length <= 4) pin = it },
+                                onValueChange = { pin = it.filter { char -> char in '0'..'9' }.take(4) },
                                 label = { Text("PIN Secreto (4 dígitos)") },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                                 shape = RoundedCornerShape(14.dp),

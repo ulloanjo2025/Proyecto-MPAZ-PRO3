@@ -4,8 +4,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -41,12 +44,12 @@ fun EditStudentDialog(
         onDismissRequest = onDismiss,
         title = { Text("Editar estudiante ✏️", fontWeight = FontWeight.Bold) },
         text = {
-            Column {
+            Column(modifier = Modifier.imePadding().verticalScroll(rememberScrollState())) {
                 Text(text = "Código: " + student.username, fontSize = 12.sp, color = Color.Gray)
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
                     value = fullName,
-                    onValueChange = { fullName = it },
+                    onValueChange = { fullName = it.take(60) },
                     label = { Text("Nombre completo") },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
@@ -55,7 +58,7 @@ fun EditStudentDialog(
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
                     value = pin,
-                    onValueChange = { pin = it },
+                    onValueChange = { pin = it.filter { char -> char in '0'..'9' }.take(4) },
                     label = { Text("PIN (4 dígitos)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),

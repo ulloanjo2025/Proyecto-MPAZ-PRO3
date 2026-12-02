@@ -15,12 +15,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.Lock
@@ -49,6 +52,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -63,6 +67,14 @@ val SoftBackground = Color(0xFFF4F9FC)
 
 // Perfiles de ingreso de la pantalla de login
 private enum class LoginMode { STUDENT, TEACHER, UTP }
+
+private fun keepCodeCharacters(value: String, maxLength: Int): String =
+    value.filter { it in 'A'..'Z' || it in 'a'..'z' || it in '0'..'9' }
+        .take(maxLength)
+        .uppercase()
+
+private fun keepPinDigits(value: String): String =
+    value.filter { it in '0'..'9' }.take(4)
 
 @Composable
 fun LoginScreen(
@@ -93,6 +105,8 @@ fun LoginScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -187,12 +201,13 @@ fun LoginScreen(
 
                         OutlinedTextField(
                             value = username,
-                            onValueChange = { authViewModel.onUsernameChanged(it) },
+                            onValueChange = { authViewModel.onUsernameChanged(keepCodeCharacters(it, 4)) },
                             label = { Text("Código de Estudiante (ej: JP01)") },
                             isError = usernameError != null,
                             trailingIcon = { if (usernameError != null) LoginErrorIcon() },
                             leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = SkyBlue) },
                             shape = RoundedCornerShape(16.dp),
+                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                             singleLine = true,
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = SkyBlue,
@@ -205,7 +220,7 @@ fun LoginScreen(
 
                         OutlinedTextField(
                             value = password,
-                            onValueChange = { authViewModel.onPasswordChanged(it) },
+                            onValueChange = { authViewModel.onPasswordChanged(keepPinDigits(it)) },
                             label = { Text("PIN Secreto (4 dígitos)") },
                             isError = passwordError != null,
                             trailingIcon = { if (passwordError != null) LoginErrorIcon() },
@@ -244,11 +259,12 @@ fun LoginScreen(
 
                         OutlinedTextField(
                             value = username,
-                            onValueChange = { authViewModel.onUsernameChanged(it) },
+                            onValueChange = { authViewModel.onUsernameChanged(it.take(60)) },
                             label = { Text("Nombre Completo") },
                             isError = usernameError != null && username.isBlank(),
                             trailingIcon = { if (usernameError != null && username.isBlank()) LoginErrorIcon() },
                             shape = RoundedCornerShape(16.dp),
+                            singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
 
@@ -256,12 +272,13 @@ fun LoginScreen(
 
                         OutlinedTextField(
                             value = teacherEmail,
-                            onValueChange = { teacherEmail = it },
+                            onValueChange = { teacherEmail = it.filterNot { char -> char.isWhitespace() }.take(80) },
                             label = { Text("Correo (@mpaz.cl)") },
                             isError = usernameError != null && !authViewModel.isValidTeacherEmail(teacherEmail),
                             trailingIcon = { if (usernameError != null && !authViewModel.isValidTeacherEmail(teacherEmail)) LoginErrorIcon() },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                             shape = RoundedCornerShape(16.dp),
+                            singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
 
@@ -269,11 +286,13 @@ fun LoginScreen(
 
                         OutlinedTextField(
                             value = teacherCode,
-                            onValueChange = { teacherCode = it },
+                            onValueChange = { teacherCode = keepCodeCharacters(it, 5) },
                             label = { Text("Código docente (ej: DOC01)") },
                             isError = passwordError != null,
                             trailingIcon = { if (passwordError != null) LoginErrorIcon() },
                             shape = RoundedCornerShape(16.dp),
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                             modifier = Modifier.fillMaxWidth()
                         )
 
@@ -313,13 +332,14 @@ fun LoginScreen(
 
                         OutlinedTextField(
                             value = username,
-                            onValueChange = { authViewModel.onUsernameChanged(it) },
+                            onValueChange = { authViewModel.onUsernameChanged(keepCodeCharacters(it, 5)) },
                             label = { Text("Código UTP (ej: UTP01)") },
                             leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = SkyBlue) },
                             isError = usernameError != null,
                             trailingIcon = { if (usernameError != null) LoginErrorIcon() },
                             shape = RoundedCornerShape(16.dp),
                             singleLine = true,
+                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = SkyBlue,
                                 unfocusedBorderColor = Color.LightGray
@@ -331,7 +351,7 @@ fun LoginScreen(
 
                         OutlinedTextField(
                             value = password,
-                            onValueChange = { authViewModel.onPasswordChanged(it) },
+                            onValueChange = { authViewModel.onPasswordChanged(keepPinDigits(it)) },
                             label = { Text("PIN (4 dígitos)") },
                             leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = SkyBlue) },
                             isError = passwordError != null,
