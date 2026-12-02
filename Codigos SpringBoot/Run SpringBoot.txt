@@ -1,0 +1,19 @@
+Están dentro de esa subcarpeta microservicios. Abre dos terminales (o dos pestañas de PowerShell) y ejecuta estos bloques en orden para levantar ambos servicios.
+
+1. Terminal 1 — Arrancar ms-contenido (Puerto 8081)
+
+
+
+$env:JAVA_HOME = (Get-ChildItem "$env:USERPROFILE\.jdks" -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+if (-not $env:JAVA_HOME) { $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr" }
+cd "E:\Cuarto Semestre\Desarrolo Aplicacones mobiles\EA3\Caso Semestral App MpzPro\Mpaz mas  Backend\Proeyecto-Eva-3\microservicios\ms-contenido"
+if (Test-Path ".\gradlew.bat") { .\gradlew bootRun } else { .\mvnw spring-boot:run }
+
+
+2. Terminal 2 — Arrancar ms-seguimiento (Puerto 8082)
+Abre una nueva pestaña en la terminal (+ arriba) y ejecuta:
+
+$env:JAVA_HOME = (Get-ChildItem "$env:USERPROFILE\.jdks" -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+if (-not $env:JAVA_HOME) { $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr" }
+cd "E:\Cuarto Semestre\Desarrolo Aplicacones mobiles\EA3\Caso Semestral App MpzPro\Mpaz mas  Backend\Proeyecto-Eva-3\microservicios\ms-seguimiento"
+if (Test-Path ".\gradlew.bat") { .\gradlew bootRun } else { .\mvnw spring-boot:run }
