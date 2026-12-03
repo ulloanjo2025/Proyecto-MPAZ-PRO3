@@ -6,12 +6,12 @@ package cl.duoc.mpazest3.data.remote
 object ApiConfig {
 
     // Microservicio propio de contenido (Spring Boot, puerto 8081)
-    const val BASE_URL = "http://10.0.2.2:8081/"
+    const val BASE_URL = "http://44.193.240.73:8081/"
     //const val BASE_URL = "http://10.155.81.149:8081/"
 
 
     // Microservicio propio de seguimiento: estudiantes e intentos (Spring Boot, puerto 8082)
-    const val TRACKING_BASE_URL = "http://10.0.2.2:8082/"
+    const val TRACKING_BASE_URL = "http://44.193.240.73:8082/"
     //const val TRACKING_BASE_URL = "http://10.155.81.149:8082/"
 
 
@@ -27,4 +27,3 @@ object ApiConfig {
     val isConfigured: Boolean
         get() = true
 }
-//direccion de mi router 192.168.1.3
