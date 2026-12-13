@@ -13,3 +13,11 @@
 .externalNativeBuild
 .cxx
 local.properties
+# Configuración local y archivos generados
+.idea/
+.kotlin/
+**/build/
+htmlReport/
+Test Results*.html
+app/release/baselineProfiles/
+app/release/output-metadata.json

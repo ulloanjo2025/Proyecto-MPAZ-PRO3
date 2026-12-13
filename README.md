@@ -1,79 +1,133 @@
-# Grupo 7 - MPAZ PRO 3º: Apoyo didáctico y seguimiento del aprendizaje
+# Grupo 7 — MPAZ PRO 3.º: Apoyo didáctico y seguimiento del aprendizaje
 
 ## Integrantes
-- Camilo Alarcón (CamiloAlarcon23) (ca.alarconv@duocuc.cl)
-- Sebastián Maquera (se.maquera@duocuc.cl)
-- Jonathan Ulloa (ulloanjo2025) (jo.ulloan@duocuc.cl)
+
+- Camilo Alarcón (CamiloAlarcon23) — ca.alarconv@duocuc.cl
+- Sebastián Maquera — se.maquera@duocuc.cl
+- Jonathan Ulloa (ulloanjo2025) — jo.ulloan@duocuc.cl
 
 ## Caso
-**Organización:** Escuela Escritora Marcela Paz (San Bernardo)  
-**Asignatura:** DSY1105 - Desarrollo de Aplicaciones Móviles  
-**Carrera:** Ingeniería en Informática - Duoc UC  
-**Fecha de Entrega:** 25-10-2026  
 
-## Descripción del caso
-Aplicación móvil nativa Android diseñada para la Escuela Escritora Marcela Paz de San Bernardo. La plataforma actúa como un apoyo didáctico interactivo para estudiantes de 3.º Básico en las asignaturas de Lenguaje y Comunicación, Matemática, Ciencias Naturales e Historia, Geografía y Ciencias Sociales (máximo una unidad por asignatura). 
+- **Organización:** Escuela Escritora Marcela Paz, San Bernardo
+- **Asignatura:** DSY1105 — Desarrollo de Aplicaciones Móviles
+- **Carrera:** Ingeniería en Informática, Duoc UC
 
-La solución digital reemplaza la gestión manual basada en guías impresas, permitiendo organizar contenidos por Objetivos de Aprendizaje (OA), ofrecer retroalimentación inmediata (respuestas correctas e incorrectas), brindar apoyos auditivos y visuales adaptados al ritmo de aprendizaje infantil, y generar un informe pedagógico reservado para el docente sin emitir diagnósticos académicos automáticos. La aplicación funciona de manera offline con datos y usuarios ficticios almacenados localmente.
+## Descripción
 
-## Estructura del proyecto
+MPAZ PRO 3.º es una aplicación Android educativa para apoyar el aprendizaje y el seguimiento de estudiantes de 3.º básico. Organiza contenidos y actividades por Objetivos de Aprendizaje, entrega retroalimentación y permite consultar información pedagógica.
+
+La aplicación incluye los perfiles de estudiante, docente y UTP. Room conserva información local para que parte del contenido siga disponible cuando no hay conexión. La administración remota de estudiantes y la sincronización con los microservicios requieren internet.
+
+## Funcionalidades
+
+- Acceso a los perfiles de estudiante, docente y UTP.
+- Consulta de contenidos y Objetivos de Aprendizaje.
+- Actividades con retroalimentación para estudiantes.
+- Administración de estudiantes desde el perfil docente.
+- Revisión y autorización de contenidos desde el perfil UTP.
+- Registro del progreso y consulta de reportes pedagógicos.
+- Apoyo auditivo con funciones de audio y texto a voz.
+- Consulta del clima y recompensa de Pokémon.
+
+## Arquitectura y tecnologías
+
+La aplicación está desarrollada en Kotlin con Jetpack Compose y Material Design 3. Utiliza una estructura MVVM:
+
+- `ui`: pantallas y componentes visuales.
+- `viewmodel`: estado y lógica de presentación.
+- `data/local`: base de datos Room, entidades y DAO.
+- `data/remote`: configuración de Retrofit, DTO y servicios HTTP.
+- `data/repository`: coordinación entre datos locales y remotos.
+- `model`: modelos y reglas de negocio.
+- `navigation`: rutas de navegación.
+- `util`: utilidades, incluido el manejo de audio.
+
+Los ViewModels exponen estado mediante `StateFlow`. Room conserva información local; Retrofit consume los microservicios y las API externas.
+
+## Estructura de la aplicación
 
 ```text
-app/src/main/java/cl/duoc/mpazest3/
-├── data/
-│   ├── local/
-│   │   ├── dao/
-│   │   │   ├── StudentDao.kt
-│   │   │   └── StudentProgressDao.kt
-│   │   ├── entity/
-│   │   │   ├── StudentEntity.kt
-│   │   │   └── StudentAttemptEntity.kt
-│   │   └── AppDatabase.kt
-│   └── repository/
-│       └── StudentRepository.kt
-├── model/
-│   ├── AuthUiState.kt
-│   ├── Role.kt
-│   └── Subject.kt
-├── navigation/
-│   ├── AppNavigation.kt
-│   ├── NavigationEvent.kt
-│   └── Screen.kt
-├── ui/
-│   ├── components/
-│   │   ├── AudioPlayerButton.kt
-│   │   └── SubjectCard.kt
-│   ├── screen/
-│   │   ├── ActivityScreen.kt
-│   │   ├── LoginScreen.kt
-│   │   ├── PedagogicalReportScreen.kt
-│   │   └── SubjectSelectionScreen.kt
-│   └── theme/
-│       ├── Color.kt
-│       ├── Theme.kt
-│       └── Type.kt
-├── util/
-│   └── SoundManager.kt
-├── viewmodel/
-│   ├── AuthViewModel.kt
-│   ├── ProgressViewModel.kt
-│   └── SubjectViewModel.kt
-└── MainActivity.kt
+Proeyecto-Eva-3/
+├── app/
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/cl/duoc/mpazest3/
+│   │   │   │   ├── data/
+│   │   │   │   │   ├── local/
+│   │   │   │   │   │   ├── dao/
+│   │   │   │   │   │   ├── entity/
+│   │   │   │   │   │   └── seed/
+│   │   │   │   │   ├── remote/
+│   │   │   │   │   └── repository/
+│   │   │   │   ├── model/
+│   │   │   │   ├── navigation/
+│   │   │   │   ├── ui/
+│   │   │   │   │   ├── components/
+│   │   │   │   │   ├── screen/
+│   │   │   │   │   └── theme/
+│   │   │   │   ├── util/
+│   │   │   │   ├── viewmodel/
+│   │   │   │   └── MainActivity.kt
+│   │   │   ├── res/
+│   │   │   └── AndroidManifest.xml
+│   │   ├── test/
+│   │   └── androidTest/
+│   └── build.gradle.kts
+├── gradle/
+├── build.gradle.kts
+├── settings.gradle.kts
+└── README.md
 ```
-## Tecnologías
-- **Lenguaje:** Kotlin
-- **Interfaz de Usuario:** Android Jetpack Compose & Material Design 3
-- **Arquitectura:** MVVM (Model-View-ViewModel) con StateFlow
-- **Base de Datos Local:** Room Database (Almacenamiento offline de respuestas y progreso)
-- **Audio Nativo:** MediaPlayer API / SoundPool para apoyos didácticos auditivos
 
-## Cómo ejecutar el proyecto
-1. Abrir **Android Studio** (versión recomendada: Ladybug / Iguana o superior).
-2. Seleccionar **Open** y buscar la carpeta raíz de este repositorio.
-3. Esperar a que **Gradle** finalice la sincronización automática de dependencias (`Gradle Sync`).
-4. Seleccionar un emulador Android (API 26 / Android 8.0 o superior) o conectar un dispositivo físico mediante Depuración USB.
-5. Presionar el botón **Run 'app'** (`Shift + F10`) para compilar y ejecutar la aplicación.
+## Backend, microservicios y API externas
+
+El código fuente de los microservicios Spring Boot se encuentra en un repositorio independiente:
+
+[MPAZ-PRO3-Microservicios en GitHub](https://github.com/ulloanjo2025/MPAZ-PRO3-Microservicios.git)
+
+- `ms-contenido`, puerto `8081`: la app consulta el contenido mediante `GET /api/contenido`.
+- `ms-seguimiento`, puerto `8082`: la app consulta y administra estudiantes mediante `GET`, `POST`, `PUT` y `DELETE` en `/api/estudiantes`. También utiliza `POST /api/estudiantes/login` y operaciones sobre `/api/intentos`.
+- **Open-Meteo:** API externa para consultar el clima.
+- **PokéAPI:** API externa para obtener información de Pokémon.
+
+Las direcciones base de los microservicios se configuran en `app/src/main/java/cl/duoc/mpazest3/data/remote/ApiConfig.kt`. La dirección pública debe coincidir con la instancia AWS vigente.
+
+## Cómo ejecutar la aplicación
+
+1. Abrir Android Studio.
+2. Seleccionar **Open** y elegir la carpeta raíz `Proeyecto-Eva-3`.
+3. Esperar a que Gradle termine la sincronización.
+4. Iniciar un emulador Android o conectar un dispositivo con depuración USB.
+5. Seleccionar la configuración `app` y presionar **Run**.
+
+Para utilizar las funciones remotas, los microservicios deben estar disponibles y las direcciones de `ApiConfig.kt` deben ser correctas. Las instrucciones para iniciarlos están en el README del repositorio de microservicios.
+
+## Pruebas y cobertura
+
+Las pruebas unitarias están en `app/src/test`. Para ejecutarlas en Windows desde la raíz del proyecto, se puede usar:
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest
+```
+
+En la ejecución más reciente se aprobaron **88 pruebas**, sin fallos.
+
+La cobertura de líneas obtenida con Android Studio fue:
+
+| Área | Cobertura |
+|---|---:|
+| `model` | 90 % |
+| `viewmodel` | 92 % |
+| `data/repository` | 94 % |
+| Proyecto completo | 24 % |
+
+La cobertura global incluye pantallas, navegación y otras clases que no se cubrieron con estas pruebas unitarias. Estos porcentajes corresponden a la ejecución realizada sobre la versión actual del proyecto.
+## APK
+
+El APK firmado se entrega como archivo de distribución separado del código fuente. La llave `.jks` y sus contraseñas no deben publicarse en este repositorio.
 
 ## Material complementario
-Documento oficial en Google Drive con la **Especificación de Requisitos de Software (ERS bajo norma IEEE 830)**, arquitectura técnica, conclusión y referencias de la asignatura DSY1105 (Duoc UC) y la guía *Android Kotlin Desde Cero*:  
+
+Documento con la Especificación de Requisitos de Software (ERS), arquitectura técnica y material complementario de la asignatura:
+
 https://docs.google.com/document/d/1uA38YsV7oN5Pky360Ku_H9u-j19vd7M9LDZfU69sz7w/edit?usp=drive_web
