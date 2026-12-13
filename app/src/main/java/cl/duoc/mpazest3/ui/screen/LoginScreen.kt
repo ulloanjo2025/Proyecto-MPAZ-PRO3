@@ -242,8 +242,8 @@ fun LoginScreen(
                             value = username,
                             onValueChange = { authViewModel.onUsernameChanged(it.take(60)) },
                             label = { Text("Nombre Completo") },
-                            isError = usernameError != null && username.isBlank(),
-                            trailingIcon = { if (usernameError != null && username.isBlank()) LoginErrorIcon() },
+                            isError = usernameError != null && !authViewModel.isValidTeacherName(username),
+                            trailingIcon = { if (usernameError != null && !authViewModel.isValidTeacherName(username)) LoginErrorIcon() },
                             shape = RoundedCornerShape(16.dp),
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()

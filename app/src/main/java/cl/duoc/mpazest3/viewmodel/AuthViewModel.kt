@@ -28,6 +28,11 @@ class AuthViewModel : ViewModel() {
         return emailPattern.matches(email.trim())
     }
 
+    // Solo letras (con tildes y ñ) y espacios entre palabras
+    fun isValidTeacherName(name: String): Boolean {
+        return Regex("^\\p{L}+( \\p{L}+)*$").matches(name.trim())
+    }
+
     // El código docente es ficticio: el caso exige datos ficticios y no se piden RUT reales.
     // Formato: DOC + 2 números (ej: DOC01)
     fun isValidTeacherCode(code: String): Boolean {
@@ -88,6 +93,8 @@ class AuthViewModel : ViewModel() {
         val identityErrors = mutableListOf<String>()
         if (fullName.isBlank()) {
             identityErrors.add("Ingresa tu nombre completo")
+        } else if (!isValidTeacherName(fullName)) {
+            identityErrors.add("El nombre solo puede contener letras")
         }
         if (!isValidTeacherEmail(email)) {
             identityErrors.add("El correo debe tener dominio @mpaz.cl")
