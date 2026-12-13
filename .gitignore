@@ -21,3 +21,7 @@ htmlReport/
 Test Results*.html
 app/release/baselineProfiles/
 app/release/output-metadata.json
+# Archivos privados para firmar la aplicación
+keystore.properties
+*.jks
+*.keystore
